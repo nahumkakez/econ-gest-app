@@ -6,8 +6,15 @@ const pool = require('./config/db');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middlewares
-app.use(cors());
+// ===== MIDDLEWARES =====
+
+// Configuration CORS permissive pour permettre les requêtes depuis Netlify
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json());
 
 // ===== CRÉATION AUTOMATIQUE DES TABLES =====
