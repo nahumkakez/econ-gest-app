@@ -153,6 +153,7 @@ const authRoutes = require('./routes/auth');
 const courseRoutes = require('./routes/courses');
 const quizRoutes = require('./routes/quizzes');
 const authorRoutes = require('./routes/authors');
+const adminRoutes = require('./routes/admin');
 
 // Routes publiques
 app.get('/api/health', (req, res) => {
@@ -164,6 +165,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/authors', authorRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Gestion des erreurs 404
 app.use((req, res) => {
