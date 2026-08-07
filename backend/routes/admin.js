@@ -1,7 +1,7 @@
-// ===== ROUTE POUR NETTOYER LES DONNÉES (SANS PERMISSION SPÉCIALE) =====
-router.post('/clean-simple', async (req, res) => {
+// ===== NETTOYAGE SIMPLE (sans permission spéciale) =====
+router.post('/clean-data', async (req, res) => {
   try {
-    console.log('🧹 Nettoyage simple des données...');
+    console.log('🧹 Nettoyage des données...');
 
     // Supprimer les données dans l'ordre inverse des dépendances
     await pool.query('DELETE FROM quiz_answers;');
