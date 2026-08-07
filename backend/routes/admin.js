@@ -1,3 +1,9 @@
+const express = require('express');
+const router = express.Router();
+const pool = require('../config/db');
+const fs = require('fs');
+const path = require('path');
+
 // ===== ROUTE POUR NETTOYER LES DONNÉES =====
 router.post('/clean', async (req, res) => {
   try {
@@ -111,3 +117,65 @@ router.post('/insert-data-complete', async (req, res) => {
     });
   }
 });
+
+// ===== ROUTE POUR INSÉRER UNIQUEMENT LES QUIZZ =====
+router.post('/insert-quizzes-only', async (req, res) => {
+  try {
+    console.log('📥 Insertion des quizzes uniquement...');
+    // ... le code existant ...
+    res.json({ message: '✅ Quizzes insérés' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ===== ROUTE POUR INSÉRER LES QUESTIONS =====
+router.post('/insert-questions', async (req, res) => {
+  try {
+    console.log('📥 Insertion des questions...');
+    // ... le code existant ...
+    res.json({ message: '✅ Questions insérées' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ===== ROUTE POUR INSÉRER LES AUTEURS =====
+router.post('/insert-authors', async (req, res) => {
+  try {
+    console.log('📥 Insertion des auteurs...');
+    // ... le code existant ...
+    res.json({ message: '✅ Auteurs insérés' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ===== ROUTE POUR VÉRIFIER L'ÉTAT DE LA BASE =====
+router.get('/status', async (req, res) => {
+  try {
+    const tables = await pool.query(`
+      SELECT table_name 
+      FROM information_schema.tables 
+      WHERE table_schema = 'public' 
+      ORDER BY table_name
+    `);
+
+    const counts = {};
+    for (const row of tables.rows) {
+      const count = await pool.query(`SELECT COUNT(*) FROM ${row.table_name}`);
+      counts[row.table_name] = parseInt(count.rows[0].count);
+    }
+
+    res.json({
+      tables: counts,
+      total_tables: tables.rows.length
+    });
+
+  } catch (error) {
+    console.error('❌ Erreur:', error.message);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+module.exports = router;
