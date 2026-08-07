@@ -141,5 +141,82 @@ router.post('/insert-questions', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+router.post('/insert-all-questions', async (req, res) => {
+  try {
+    console.log('📥 Insertion de toutes les questions...');
 
+    // Liste de tous les fichiers SQL qui contiennent des questions
+    const sqlFiles = [
+      'insert-bac1-quizzes-complet.sql',
+      'insert-bac1-quizzes-suite.sql',
+      'insert-bac2-quizzes-suite.sql',
+      'insert-bac2-quizzes.sql',
+      'insert-bac3-quizzes-fin.sql',
+      'insert-bac3-quizzes-suite.sql',
+      'insert-bac3-quizzes.sql'
+    ];
+
+    let totalInserted = 0;
+    let totalFiles = 0;
+
+    for (const file of sqlFiles) {
+      const filePath = path.join(__dirname, '..', file);
+      if (!fs.existsSync(filePath)) {
+        console.log(`⚠️ Fichier non trouvé: ${file}`);
+        continue;
+      }
+
+      console.log(`📄 Lecture de ${file}...`);
+      const sql = fs.readFileSync(filePath, 'utf8');
+      
+      // Extraire les INSERT INTO quiz_questions
+      const lines = sql.split('\n');
+      let questions = [];
+      let currentQuery = '';
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.toUpperCase().startsWith('INSERT INTO QUIZ_QUESTIONS')) {
+          if (currentQuery) {
+            questions.push(currentQuery);
+            currentQuery = '';
+          }
+          currentQuery = trimmed;
+        } else if (currentQuery && trimmed) {
+          currentQuery += ' ' + trimmed;
+          if (trimmed.endsWith(';')) {
+            questions.push(currentQuery);
+            currentQuery = '';
+          }
+        }
+      }
+
+      if (currentQuery) {
+        questions.push(currentQuery);
+      }
+
+      console.log(`📝 ${questions.length} questions trouvées dans ${file}`);
+
+      for (const q of questions) {
+        try {
+          await pool.query(q);
+          totalInserted++;
+        } catch (err) {
+          console.log(`⚠️ Erreur sur une question: ${err.message}`);
+        }
+      }
+      totalFiles++;
+    }
+
+    res.json({
+      message: `✅ ${totalInserted} questions insérées depuis ${totalFiles} fichiers !`,
+      questions: totalInserted,
+      files: totalFiles
+    });
+
+  } catch (error) {
+    console.error('❌ Erreur:', error.message);
+    res.status(500).json({ error: error.message });
+  }
+});
 module.exports = router;
