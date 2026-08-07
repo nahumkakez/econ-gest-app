@@ -83,7 +83,24 @@ router.post('/insert-courses-quizzes', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
-
+router.post('/insert-all-quizzes', async (req, res) => {
+  try {
+    console.log('📥 Insertion des 100 quiz...');
+    const filePath = path.join(__dirname, '..', 'insert-all-quizzes.sql');
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'Fichier non trouvé' });
+    }
+    const sql = fs.readFileSync(filePath, 'utf8');
+    await pool.query(sql);
+    const quizzes = await pool.query('SELECT COUNT(*) FROM quizzes');
+    res.json({
+      message: '✅ 100 quiz insérés !',
+      quizzes: parseInt(quizzes.rows[0].count)
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 // ===== INSERTION QUESTIONS =====
 router.post('/insert-questions', async (req, res) => {
   try {
